@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruang Altamis</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0f0f12;color:#fff;padding:20px}
+h1{margin:8px 0 4px;font-size:28px}.sub{color:#aaa;margin-bottom:20px}
+.card{background:#1b1b21;border:1px solid #2c2c35;border-radius:18px;padding:18px;margin:12px 0}
+.name{font-size:20px;font-weight:700}.role{color:#aaa;margin:4px 0 14px}
+.open{display:block;text-align:center;background:#25d366;color:#062b16;font-weight:800;text-decoration:none;padding:14px;border-radius:12px}
+.row{display:flex;gap:8px;margin-top:10px}button{flex:1;padding:11px;border:0;border-radius:10px;background:#2c2c35;color:#fff;font-weight:700}
+#add{width:100%;background:#fff;color:#111;padding:15px;border-radius:14px;font-size:16px;margin-top:16px}
+dialog{border:0;border-radius:18px;background:#1b1b21;color:#fff;width:min(92vw,420px);padding:20px}
+input{width:100%;padding:13px;margin:7px 0 14px;border-radius:10px;border:1px solid #444;background:#111;color:#fff}
+label{font-size:14px;color:#ccc}.save{background:#25d366;color:#062b16}
+</style>
+</head>
+<body>
+<h1>Ruang Altamis</h1>
+<div class="sub">Pilih akun, langsung kebuka chat-nya.</div>
+<div id="list"></div>
+<button id="add">+ Tambah Akun</button>
+
+<dialog id="dlg">
+<h2 id="title">Tambah Akun</h2>
+<label>Nama akun</label><input id="fName" placeholder="Mochill">
+<label>Tugas / peran</label><input id="fRole" placeholder="Bikin prompt gamis">
+<label>Link akun</label><input id="fLink" placeholder="https://wa.me/628xxxx">
+<div class="row"><button onclick="dlg.close()">Batal</button><button class="save" onclick="save()">Simpan</button></div>
+</dialog>
+
+<script>
+let data=JSON.parse(localStorage.getItem('museSwitcher')||'[]');
+let edit=-1;
+const list=document.getElementById('list'),dlg=document.getElementById('dlg'),fName=document.getElementById('fName'),fRole=document.getElementById('fRole'),fLink=document.getElementById('fLink');
+function render(){
+ list.innerHTML=data.length?'':'<div class="card">Belum ada akun. Pencet Tambah Akun di bawah.</div>';
+ data.forEach((a,i)=>{
+  const d=document.createElement('div');d.className='card';
+  d.innerHTML=`<div class="name"></div><div class="role"></div><a class="open" target="_blank" rel="noopener">Buka Chat</a><div class="row"><button>Edit</button><button>Hapus</button></div>`;
+  d.querySelector('.name').textContent=a.name;
+  d.querySelector('.role').textContent=a.role||'';
+  d.querySelector('.open').href=a.link;
+  d.querySelectorAll('button')[0].onclick=()=>openForm(i);
+  d.querySelectorAll('button')[1].onclick=()=>{if(confirm('Hapus akun ini?')){data.splice(i,1);store();}};
+  list.appendChild(d);
+ });
+}
+function store(){localStorage.setItem('museSwitcher',JSON.stringify(data));render();}
+function openForm(i=-1){
+ edit=i;document.getElementById('title').textContent=i<0?'Tambah Akun':'Edit Akun';
+ fName.value=i<0?'':data[i].name;fRole.value=i<0?'':data[i].role;fLink.value=i<0?'':data[i].link;
+ dlg.showModal();
+}
+function save(){
+ let l=fLink.value.trim();
+ if(!fName.value.trim()||!l)return alert('Nama sama link wajib diisi');
+ if(!/^https?:\/\//i.test(l))l='https://'+l;
+ const a={name:fName.value.trim(),role:fRole.value.trim(),link:l};
+ if(edit<0)data.push(a);else data[edit]=a;
+ dlg.close();store();
+}
+document.getElementById('add').onclick=()=>openForm();
+render();
+</script>
+</body>
+</html>
